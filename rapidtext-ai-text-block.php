@@ -44,6 +44,11 @@ function rapidtextai_register_gutenberg_block() {
         filemtime(plugin_dir_path(__FILE__) . 'block/rapidtextai-block.js')
     );
     
+    wp_localize_script('rapidtextai-block-editor', 'rapidtextaiBlock', array(
+        'ajax_url' => admin_url('admin-ajax.php'),
+        'nonce'    => wp_create_nonce('rapidtextai_generate_nonce'),
+    ));
+
     register_block_type('rapidtextai/ai-text-block', array(
         'editor_script' => 'rapidtextai-block-editor',
     ));
@@ -54,9 +59,29 @@ add_action('init', 'rapidtextai_register_gutenberg_block');
 
 // AJAX handler for generating AI content
 add_action('wp_ajax_rapidtextai_generate_content', 'rapidtextai_generate_content_callback');
-add_action('wp_ajax_nopriv_rapidtextai_generate_content', 'rapidtextai_generate_content_callback');
+
+/**
+ * Shared guard for the AI generation AJAX handlers. Generation spends the site owner's RapidTextAI
+ * credits, so it is limited to signed-in users who can edit posts, with a valid nonce and a
+ * per-user rate limit. Guests (wp_ajax_nopriv_) are never allowed.
+ */
+function rapidtextai_ajax_generation_guard() {
+    if (!is_user_logged_in() || !current_user_can('edit_posts')) {
+        wp_send_json_error(array('message' => 'Permission denied.'), 403);
+    }
+    if (!check_ajax_referer('rapidtextai_generate_nonce', 'nonce', false)) {
+        wp_send_json_error(array('message' => 'Security check failed. Reload the editor and try again.'), 403);
+    }
+    $key   = 'rapidtextai_gen_rl_' . get_current_user_id();
+    $count = (int) get_transient($key);
+    if ($count >= 20) {
+        wp_send_json_error(array('message' => 'Too many requests. Please wait a minute and try again.'), 429);
+    }
+    set_transient($key, $count + 1, MINUTE_IN_SECONDS);
+}
 
 function rapidtextai_generate_content_callback() {
+    rapidtextai_ajax_generation_guard();
     if (isset($_POST['prompt']) && isset($_POST['post_id']) && isset($_POST['instance_id'])) {
         $prompt = sanitize_text_field($_POST['prompt']);
         $postid = intval($_POST['post_id']);
@@ -78,9 +103,9 @@ function rapidtextai_generate_content_callback() {
 
 
 add_action('wp_ajax_rapidtextai_generate_content_block', 'rapidtextai_generate_content_callback_block');
-add_action('wp_ajax_nopriv_rapidtextai_generate_content_block', 'rapidtextai_generate_content_callback_block');
 
 function rapidtextai_generate_content_callback_block() {
+    rapidtextai_ajax_generation_guard();
     if (isset($_POST['prompt'])) {
         $prompt = sanitize_text_field($_POST['prompt']);
         // Call the AI text generation function
@@ -369,7 +394,10 @@ function rapidtextai_is_elementor_active(){
 
 
 function rapidtextai_generate_text($prompt,$postid,$instance_id){
-    $apikey = get_option('rapidtextai_api_key','c52ec1-5c73cd-e411e2-d8dc2d-491514');
+    $apikey = get_option('rapidtextai_api_key', '');
+    if (empty($apikey)) {
+        return 'Unauthorized Access, check your Rapidtextai.com Key';
+    }
     // Define the URL with query parameters
     $url = "https://app.rapidtextai.com/openai/detailedarticle-v2?gigsixkey=" . $apikey;
     $request_data = array(
