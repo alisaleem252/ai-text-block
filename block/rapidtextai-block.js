@@ -27,10 +27,11 @@
                     setIsLoading(true);
 
                     jQuery.ajax({
-                        url: ajaxurl,
+                        url: (window.rapidtextaiBlock && rapidtextaiBlock.ajax_url) || ajaxurl,
                         method: 'POST',
                         data: {
                             action: 'rapidtextai_generate_content_block',
+                            nonce: window.rapidtextaiBlock ? rapidtextaiBlock.nonce : '',
                             prompt: attributes.prompt,
                         },
                         success: function (response) {
