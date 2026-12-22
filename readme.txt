@@ -329,6 +329,10 @@ Only if you choose a paid plan during onboarding: the plugin opens Stripe's own 
 
 == Changelog ==
 
+= 5.1.1 =
+* Security: AI text generation can no longer be run by logged-out visitors. The AI Text Block now needs a signed-in user who can edit posts, and requests are rate limited
+* Removed a built-in fallback API key; text generation needs your own RapidTextAI key
+
 = 5.1.0 =
 * Added Onboard your website: connect with WordPress, research your site, then create paused Pro campaigns and import your first articles as drafts
 * Sites that are not connected yet open onboarding first, with a link to skip it
@@ -511,6 +515,9 @@ Only if you choose a paid plan during onboarding: the plugin opens Stripe's own 
 * Initial release with basic AI block functionality.
 
 == Upgrade Notice ==
+
+= 5.1.1 =
+Security fix: stops visitors from using your RapidTextAI credits through the AI Text Block endpoints. Update recommended for all sites.
 
 = 5.1.0 =
 New: Onboard your website researches your site and sets up your campaigns and first draft articles. Existing campaigns are unchanged.
