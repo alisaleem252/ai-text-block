@@ -319,7 +319,7 @@ This plugin connects to the following services. It does not send anything until 
 
 **RapidTextAI (rapidtextai.com)**
 Writes articles, runs the SEO tools and chatbots, and runs the website research in Onboard your website.
-* Sent when you connect: your site address, site name, and your WordPress user's name and email, so RapidTextAI can sign you in or create your account.
+* Sent when you connect: your site address, site name, and your WordPress user's name and email, so RapidTextAI can sign you in or create your account. A new account is created only after you confirm the email we send you.
 * Sent when you use a feature: what that feature needs, for example your topic, keywords, and brand settings, or your site address for onboarding (RapidTextAI then reads your public pages and search results about your site).
 * Terms of Service: https://app.rapidtextai.com/terms — Privacy Policy: https://app.rapidtextai.com/privacy-policy
 
@@ -328,6 +328,10 @@ Only if you choose a paid plan during onboarding: the plugin opens Stripe's own 
 * Stripe Terms: https://stripe.com/legal/ssa — Stripe Privacy Policy: https://stripe.com/privacy
 
 == Changelog ==
+
+= 5.1.1 =
+* Security fix: AI generation now requires a logged-in user with permission to write posts, with a security token and a request limit. Please update.
+* Connecting with an email that has no RapidTextAI account now asks you to confirm that email first
 
 = 5.1.0 =
 * Added Onboard your website: connect with WordPress, research your site, then create paused Pro campaigns and import your first articles as drafts
@@ -511,6 +515,9 @@ Only if you choose a paid plan during onboarding: the plugin opens Stripe's own 
 * Initial release with basic AI block functionality.
 
 == Upgrade Notice ==
+
+= 5.1.1 =
+Security fix for the AI generation request. Please update now.
 
 = 5.1.0 =
 New: Onboard your website researches your site and sets up your campaigns and first draft articles. Existing campaigns are unchanged.
